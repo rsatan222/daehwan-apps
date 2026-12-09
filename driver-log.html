@@ -304,6 +304,26 @@
   .form-row input.in-txt { color: var(--income); font-family: var(--mono); font-weight: 700; }
   .form-row input.ex-txt { color: var(--expense); font-family: var(--mono); font-weight: 700; }
   .split-2 { display: grid; grid-template-columns: 1fr 110px; gap: 6px; }
+  .prog-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .prog-chip {
+    padding: 8px 11px;
+    border-radius: 6px;
+    border: 1px solid var(--btn-line);
+    background: var(--bg);
+    color: #CBD5E1;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .prog-chip.sel {
+    border-color: var(--accent);
+    background: rgba(245, 158, 11, 0.16);
+    color: #FDE68A;
+  }
+  .prog-other { margin-top: 6px; }
+  .fee-rate-hint { margin-top: 5px; font-size: 11px; color: var(--muted); font-weight: 600; }
   .settle-box {
     background: var(--bar);
     border: 1px solid var(--line);
@@ -342,6 +362,19 @@
 (function () {
   const STORAGE_KEY = 'daehwan_driver_log_v3';
   const WEEKDAYS = ['일','월','화','수','목','금','토'];
+
+  // 프로그램별 수수료율 (요금 기준)
+  const PROGRAM_RATES = {
+    '로지A': 0.2,
+    '콜마너': 0.20943,
+    '카카오': 0,
+    '티맵': 0
+  };
+  const PROGRAM_ORDER = ['로지A', '콜마너', '카카오', '티맵'];
+  const DEFAULT_APP = '로지A';
+  const hasRate = (app) => Object.prototype.hasOwnProperty.call(PROGRAM_RATES, app);
+  const calcFeeFor = (app, fare) => (hasRate(app) ? Math.round(Number(fare || 0) * PROGRAM_RATES[app]) : null);
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   function loadDays() {
     try {
@@ -442,6 +475,17 @@
         <input type="text" id="fVia" value="${existing ? (existing.via || '') : ''}" placeholder="ex) 가능역, 녹양역">
       </div>
       <div class="form-row">
+        <label>프로그램 :</label>
+        <div>
+          <div class="prog-chips" id="progChips">
+            ${PROGRAM_ORDER.map((p) => `<button type="button" class="prog-chip" data-app="${p}">${p}</button>`).join('')}
+            <button type="button" class="prog-chip" data-app="__other">기타</button>
+          </div>
+          <input type="text" id="fAppOther" class="prog-other" style="display:none" placeholder="프로그램 이름" value="${existing && !hasRate(existing.app) ? esc(existing.app) : ''}">
+          <div class="fee-rate-hint" id="feeRateHint"></div>
+        </div>
+      </div>
+      <div class="form-row">
         <label class="plus">요금 :</label>
         <input type="number" class="in-txt" id="fFare" value="${existing ? existing.fare : ''}" placeholder="25000" inputmode="numeric">
       </div>
@@ -455,7 +499,7 @@
       </div>
       <div class="form-row">
         <label class="minus">- 수수료 :</label>
-        <input type="number" class="ex-txt" id="fFee" value="${existing && existing.fee ? existing.fee : ''}" placeholder="자동 20% 또는 직접 입력" inputmode="numeric">
+        <input type="number" class="ex-txt" id="fFee" value="${existing && existing.fee ? existing.fee : ''}" placeholder="자동 계산 또는 직접 입력" inputmode="numeric">
       </div>
       <div class="form-row">
         <label class="minus">- 교통비 :</label>
@@ -469,17 +513,6 @@
             <option value="셔틀" ${existing && existing.transitType === '셔틀' ? 'selected' : ''}>셔틀</option>
           </select>
         </div>
-      </div>
-      <div class="form-row">
-        <label>프로그램 :</label>
-        <input type="text" id="fApp" list="appPresets" value="${existing ? existing.app : '로지A'}" placeholder="로지A, 콜마너, 카카오">
-        <datalist id="appPresets">
-          <option value="로지A">
-          <option value="콜마너">
-          <option value="카카오">
-          <option value="티맵">
-          <option value="직접콜">
-        </datalist>
       </div>
       <div class="form-row">
         <label>특이사항 :</label>
@@ -505,7 +538,29 @@
     const fTip = document.getElementById('fTip');
     const fFee = document.getElementById('fFee');
     const fTransit = document.getElementById('fTransit');
+    const fAppOther = document.getElementById('fAppOther');
+    const feeHint = document.getElementById('feeRateHint');
+    const progChips = Array.from(document.querySelectorAll('.prog-chip'));
+
+    let selectedApp = existing ? existing.app : DEFAULT_APP;
+    let isOtherApp = !hasRate(selectedApp);
+    let otherAppValue = isOtherApp ? selectedApp : '';
     let feeTouched = Boolean(existing);
+
+    const rateLabel = (app) => {
+      if (!hasRate(app)) return '';
+      const r = PROGRAM_RATES[app];
+      if (r === 0) return `${app} · 수수료 없음`;
+      return `${app} · 요율 ${(r * 100).toFixed(3).replace(/\.?0+$/, '')}%`;
+    };
+
+    const syncProgramUI = () => {
+      progChips.forEach((c) => {
+        c.classList.toggle('sel', isOtherApp ? c.dataset.app === '__other' : c.dataset.app === selectedApp);
+      });
+      fAppOther.style.display = isOtherApp ? '' : 'none';
+      feeHint.textContent = isOtherApp ? '수수료는 직접 입력해 주세요' : rateLabel(selectedApp);
+    };
 
     const updatePreview = () => {
       const inc = Number(fFare.value || 0) + Number(fViaFee.value || 0) + Number(fTip.value || 0);
@@ -515,15 +570,45 @@
       document.getElementById('pvNet').textContent = won(inc - exp);
     };
 
+    // 프로그램을 택했을 때는 항상 그 프로그램 요율로 다시 계산
+    const applyProgramRate = () => {
+      const fareVal = Number(fFare.value || 0);
+      if (hasRate(selectedApp)) {
+        fFee.value = fareVal ? String(calcFeeFor(selectedApp, fareVal)) : '';
+        feeTouched = false;
+      }
+      updatePreview();
+    };
+
     fFare.oninput = () => {
-      if (!feeTouched) {
+      if (!feeTouched && hasRate(selectedApp)) {
         const fareVal = Number(fFare.value || 0);
-        fFee.value = fareVal ? Math.round(fareVal * 0.2) : '';
+        fFee.value = fareVal ? String(calcFeeFor(selectedApp, fareVal)) : '';
       }
       updatePreview();
     };
     fFee.oninput = () => { feeTouched = true; updatePreview(); };
     [fViaFee, fTip, fTransit].forEach((el) => { el.oninput = updatePreview; });
+
+    progChips.forEach((chip) => {
+      chip.onclick = () => {
+        const val = chip.dataset.app;
+        if (val === '__other') {
+          isOtherApp = true;
+          fAppOther.style.display = '';
+          fAppOther.focus();
+          syncProgramUI();
+          return;
+        }
+        selectedApp = val;
+        isOtherApp = false;
+        otherAppValue = '';
+        fAppOther.value = '';
+        syncProgramUI();
+        applyProgramRate();
+      };
+    });
+    syncProgramUI();
     updatePreview();
 
     document.getElementById('btnCancelOrder').onclick = closeModal;
@@ -550,7 +635,7 @@
         fee: Number(fFee.value || 0),
         transit: Number(fTransit.value || 0),
         transitType: document.getElementById('fTransitType').value,
-        app: document.getElementById('fApp').value.trim() || '기타',
+        app: isOtherApp ? (fAppOther.value.trim() || otherAppValue || '기타') : selectedApp,
         memo: document.getElementById('fMemo').value.trim()
       };
       if (existing && targetDate !== dk) {
