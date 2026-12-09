@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1D3557">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="시설팀장 계획서">
+<meta name="description" content="2026년 시설팀장 연간 안전·보건·시설 업무를 월별로 확인하고 완료 체크하는 계획서">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231D3557'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle'%3E%F0%9F%93%8B%3C/text%3E%3C/svg%3E">
+<title>2026 시설팀장 연간 계획서</title>
+<style>
+  :root {
+    --bg: #F4F6F9;
+    --surface: #FFFFFF;
+    --surface-2: #E9EEF5;
+    --ink: #17202E;
+    --muted: #5C6778;
+    --line: #DCE3ED;
+    --navy: #1D3557;
+    --navy-ink: #FFFFFF;
+    --teal: #0F766E;
+    --teal-bg: #E6F4F1;
+    --amber: #B45309;
+    --amber-bg: #FEF3C7;
+    --blue: #1D4ED8;
+    --blue-bg: #EFF6FF;
+    --purple: #6D28D9;
+    --purple-bg: #F3E8FF;
+    --radius: 14px;
+    --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11161F;
+      --surface: #1A222F;
+      --surface-2: #242E3F;
+      --ink: #EDF2F7;
+      --muted: #98A5B8;
+      --line: #2B3648;
+      --navy: #4A8FE7;
+      --navy-ink: #0B121C;
+      --teal: #34D399;
+      --teal-bg: #12332B;
+      --amber: #FBBF24;
+      --amber-bg: #362912;
+      --blue: #60A5FA;
+      --blue-bg: #172844;
+      --purple: #A78BFA;
+      --purple-bg: #2A1E46;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 16px 14px calc(36px + env(safe-area-inset-bottom));
+  }
+  header {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .head-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .sub {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .prog-wrap {
+    margin-top: 12px;
+  }
+  .prog-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .prog-head .cnt { font-family: var(--mono); color: var(--teal); }
+  .prog-bar {
+    height: 8px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    background: var(--teal);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .mode-tabs button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 8px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .mode-tabs button.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .search-box input {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 11px;
+    padding: 10px 13px;
+    font-size: 14px;
+    font-family: var(--sans);
+    outline: none;
+  }
+  .search-box input:focus { border-color: var(--navy); }
+
+  .month-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    min-width: 0;
+    scrollbar-width: none;
+  }
+  .month-strip::-webkit-scrollbar { display: none; }
+  .m-chip {
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .m-chip.active {
+    background: var(--navy);
+    color: var(--navy-ink);
+    border-color: var(--navy);
+    font-weight: 700;
+  }
+  .m-chip.has-special::after {
+    content: ' •';
+    color: var(--amber);
+  }
+  .m-chip.active.has-special::after {
+    color: #FCD34D;
+  }
+
+  .group-sec { margin-bottom: 16px; }
+  .group-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--muted);
+    margin: 0 0 8px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .item-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+  }
+  .item-card.done {
+    opacity: 0.62;
+  }
+  .item-card.done .item-title {
+    text-decoration: line-through;
+  }
+  .chk {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    border-radius: 7px;
+    border: 2px solid var(--line);
+    background: var(--bg);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    padding: 0;
+  }
+  .chk.checked {
+    background: var(--teal);
+    border-color: var(--teal);
+  }
+  .item-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .item-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .b-routine { background: var(--blue-bg); color: var(--blue); }
+  .b-month { background: var(--teal-bg); color: var(--teal); }
+  .b-special { background: var(--amber-bg); color: var(--amber); }
+  .b-adhoc { background: var(--purple-bg); color: var(--purple); }
+  .months-tag {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .item-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    word-break: keep-all;
+  }
+  .item-note {
+    margin-top: 5px;
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 7px 10px;
+    border-radius: 8px;
+    word-break: keep-all;
+  }
+  .empty {
+    text-align: center;
+    padding: 32px 12px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="head-top">
+      <div>
+        <h1>2026 시설팀장 연간 계획서</h1>
+        <p id="headSub">총 23개 점검·교육 항목</p>
+      </div>
+    </div>
+    <div class="prog-wrap" id="progWrap">
+      <div class="prog-head">
+        <span id="progLabel">12월 점검 완료</span>
+        <span class="cnt" id="progCnt">0 / 0</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="mode-tabs">
+      <button type="button" id="tabMonthly" class="active">월별 할 일</button>
+      <button type="button" id="tabAll">주기별 전체 (23)</button>
+    </div>
+    <div class="month-strip" id="monthStrip"></div>
+    <div class="search-box">
+      <input type="search" id="searchInput" placeholder="항목 또는 비고 검색 (예: 고소작업대, 전기, 파일철)">
+    </div>
+  </div>
+
+  <main id="content"></main>
+</div>
+
+<script>
+(function () {
+  const ALL_MONTHS = [1,2,3,4,5,6,7,8,9,10,11,12];
+  const ITEMS = [
+    { id: 'r16', title: '위험성 평가 및 TBM일지 작성', freq: '매일', kind: 'routine', months: ALL_MONTHS, note: '월 초 스트레칭 사진 출력 후 파일철 보관 (TBM 매일 작성)' },
+    { id: 'r18', title: '감독자 순회 점검표 (시설/전기/소방/보안)', freq: '주간', kind: 'routine', months: ALL_MONTHS, note: '사업장 순회 점검 후 파일철 보관' },
+
+    { id: 'r20', title: '현장 자재 및 운영금액 품의서 작성', freq: '월', kind: 'month', months: ALL_MONTHS, note: '현장에서 사용되는 금액 품의서 작성' },
+    { id: 'r21', title: '정기 안전보건 교육 (19개 산업안전 교육 중 선택)', freq: '월', kind: 'month', months: ALL_MONTHS, note: '월 2시간 산업안전 교육 후 파일철 보관' },
+    { id: 'r22', title: '고소작업대 안전점검표', freq: '월', kind: 'month', months: ALL_MONTHS, note: '고소작업대 점검 후 파일철 보관' },
+    { id: 'r23', title: '수시 위험성평가 교육일지', freq: '월', kind: 'month', months: ALL_MONTHS, note: '사고사례 출력 교육 후 파일철 보관' },
+    { id: 'r24', title: '기계유지안전관리 점검표 작성', freq: '월', kind: 'month', months: ALL_MONTHS, note: '기계장비 점검 후 점검표 파일철 보관' },
+    { id: 'r25', title: '안전보건 체크리스트 작성', freq: '월', kind: 'month', months: ALL_MONTHS, note: '에스원에서 보내주는 안전체크표로 점검 후 파일철 보관' },
+    { id: 'r26', title: '공도구 점검 관리대장', freq: '월', kind: 'month', months: ALL_MONTHS, note: '공도구 점검표 양식에 맞게 검사 후 파일철 보관' },
+
+    { id: 'r28', title: '본사 보건위원회 회의록 보관', freq: '분기', kind: 'special', months: [3,6,9,12], note: '본사 안전보건 관리실 통화 후 자료 송부 및 파일철 보관' },
+    { id: 'r30', title: '본사 종사자 의견청취 절차 지침', freq: '반기', kind: 'special', months: [4,11], note: '분기마다 직원분들에게 의견청취 조사표 배포·작성 후 파일철 보관 (표기는 4월·11월)' },
+    { id: 'r31', title: '근골격계 조사표 (시설 / 보안)', freq: '반기', kind: 'special', months: [4,11], note: '근골격계 증상조사표 배포·작성 후 파일철 보관' },
+    { id: 'r34', title: '위험성평가 실시', freq: '년', kind: 'special', months: [5], note: '위험성 평가 실시규정에 맞게 작성 후 파일철 보관' },
+    { id: 'r33', title: '유소견자 관리양식', freq: '년', kind: 'special', months: [10], note: '특수 및 건강진단 결과표 확인 후 양식에 맞게 작성하여 파일철 보관 (폭염·한파 외부업무 시 확인)' },
+
+    { id: 'r5',  title: '사다리 사용 관리대장 작성', freq: '수시', kind: 'adhoc', months: ALL_MONTHS, note: '사용 시 소장님께 서류 확인 후 사용' },
+    { id: 'r6',  title: '고소작업대 사용일지 작성', freq: '수시', kind: 'adhoc', months: ALL_MONTHS, note: '사용 시 소장님께 서류 확인 후 사용' },
+    { id: 'r8',  title: '보호구 지급대장 작성', freq: '필요시', kind: 'adhoc', months: ALL_MONTHS, note: '신규직원 채용 및 보호구 사용기간 도래 시' },
+    { id: 'r9',  title: '채용시 안전교육', freq: '채용시', kind: 'adhoc', months: ALL_MONTHS, note: '직원 채용 시 적용 (8H)' },
+    { id: 'r10', title: '75Kw 전기안전 교육', freq: '채용시', kind: 'adhoc', months: ALL_MONTHS, note: '직원 채용 시 적용 (8H), 3개월 내 (8H)' },
+    { id: 'r11', title: '밀폐공간안전교육', freq: '채용시', kind: 'adhoc', months: ALL_MONTHS, note: '직원 채용 시 적용 (8H), 3개월 내 (8H)' },
+    { id: 'r12', title: '근로자 특별교육 (MSDS 등)', freq: '채용시', kind: 'adhoc', months: ALL_MONTHS, note: '직원 채용 시 적용 (8H), 3개월 내 (9H)' },
+    { id: 'r13', title: '관리 감독자 안전보건 교육', freq: '필요시', kind: 'adhoc', months: ALL_MONTHS, note: '임명 시 변경교육 (2H) / 관리 감독자 교육 (16H)' },
+    { id: 'r14', title: '안전관리자 선임 및 해임 / 교육비 품의서 작성', freq: '필요시', kind: 'adhoc', months: ALL_MONTHS, note: '교육으로 발생하는 금액 품의서 작성' }
+  ];
+
+  const SPECIAL_MONTHS = new Set([3,4,5,6,9,10,11,12]);
+
+  let mode = 'monthly';
+  let selectedMonth = new Date().getMonth() + 1;
+  let query = '';
+
+  const checkKey = (m, id) => `chk_${m}_${id}`;
+  const isChecked = (m, id) => localStorage.getItem(checkKey(m, id)) === '1';
+  const toggleCheck = (m, id) => {
+    const k = checkKey(m, id);
+    if (localStorage.getItem(k) === '1') localStorage.removeItem(k);
+    else localStorage.setItem(k, '1');
+  };
+
+  const badgeClass = (kind) => ({
+    routine: 'b-routine',
+    month: 'b-month',
+    special: 'b-special',
+    adhoc: 'b-adhoc'
+  }[kind] || 'b-month');
+
+  const monthsText = (ms) => ms.length === 12 ? '매월 (1~12월)' : ms.map((m) => m + '월').join(' · ');
+
+  const renderMonthStrip = () => {
+    const strip = document.getElementById('monthStrip');
+    strip.style.display = mode === 'monthly' ? 'flex' : 'none';
+    strip.innerHTML = '';
+    ALL_MONTHS.forEach((m) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'm-chip' + (m === selectedMonth ? ' active' : '') + (SPECIAL_MONTHS.has(m) ? ' has-special' : '');
+      b.textContent = `${m}월`;
+      b.onclick = () => { selectedMonth = m; render(); };
+      strip.appendChild(b);
+    });
+  };
+
+  const renderCard = (item, showCheckbox) => {
+    const checked = showCheckbox && isChecked(selectedMonth, item.id);
+    const card = document.createElement('div');
+    card.className = 'item-card' + (checked ? ' done' : '');
+
+    if (showCheckbox) {
+      const chk = document.createElement('button');
+      chk.type = 'button';
+      chk.className = 'chk' + (checked ? ' checked' : '');
+      chk.textContent = checked ? '✓' : '';
+      chk.setAttribute('aria-label', item.title + ' 완료 체크');
+      chk.onclick = () => { toggleCheck(selectedMonth, item.id); render(); };
+      card.appendChild(chk);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'item-body';
+    body.innerHTML = `
+      <div class="item-top">
+        <span class="badge ${badgeClass(item.kind)}">${item.freq}</span>
+        <span class="months-tag">${monthsText(item.months)}</span>
+      </div>
+      <div class="item-title">${item.title}</div>
+      <div class="item-note">${item.note}</div>
+    `;
+    card.appendChild(body);
+    return card;
+  };
+
+  const render = () => {
+    renderMonthStrip();
+    const q = query.trim().toLowerCase();
+    const match = (it) => !q || it.title.toLowerCase().includes(q) || it.note.toLowerCase().includes(q) || it.freq.toLowerCase().includes(q);
+
+    const content = document.getElementById('content');
+    content.innerHTML = '';
+
+    const progWrap = document.getElementById('progWrap');
+
+    if (mode === 'monthly') {
+      progWrap.style.display = 'block';
+      const regularInMonth = ITEMS.filter((it) => it.kind !== 'adhoc' && it.months.includes(selectedMonth));
+      const doneCount = regularInMonth.filter((it) => isChecked(selectedMonth, it.id)).length;
+      const pct = regularInMonth.length ? Math.round((doneCount / regularInMonth.length) * 100) : 0;
+      document.getElementById('progLabel').textContent = `${selectedMonth}월 정기 점검 완료`;
+      document.getElementById('progCnt').textContent = `${doneCount} / ${regularInMonth.length}`;
+      document.getElementById('progFill').style.width = `${pct}%`;
+
+      const active = ITEMS.filter((it) => it.months.includes(selectedMonth) && match(it));
+      const groups = [
+        { title: `${selectedMonth}월 특별 일정 (분기·반기·년)`, list: active.filter((i) => i.kind === 'special') },
+        { title: '정기 점검·교육 (매일·주간·월간)', list: active.filter((i) => i.kind === 'routine' || i.kind === 'month') },
+        { title: '수시·채용시·필요시 항목', list: active.filter((i) => i.kind === 'adhoc') }
+      ].filter((g) => g.list.length > 0);
+
+      if (groups.length === 0) {
+        content.innerHTML = '<div class="empty">검색 결과가 없어요.</div>';
+        return;
+      }
+
+      groups.forEach((g) => {
+        const sec = document.createElement('section');
+        sec.className = 'group-sec';
+        sec.innerHTML = `<div class="group-title"><span>${g.title}</span><span>${g.list.length}건</span></div>`;
+        const listEl = document.createElement('div');
+        listEl.className = 'card-list';
+        g.list.forEach((it) => listEl.appendChild(renderCard(it, it.kind !== 'adhoc')));
+        sec.appendChild(listEl);
+        content.appendChild(sec);
+      });
+    } else {
+      progWrap.style.display = 'none';
+      const filtered = ITEMS.filter(match);
+      const groups = [
+        { title: '분기 · 반기 · 연간 일정', list: filtered.filter((i) => i.kind === 'special') },
+        { title: '매일 · 주간 정기', list: filtered.filter((i) => i.kind === 'routine') },
+        { title: '매월 정기', list: filtered.filter((i) => i.kind === 'month') },
+        { title: '수시 · 채용시 · 필요시', list: filtered.filter((i) => i.kind === 'adhoc') }
+      ].filter((g) => g.list.length > 0);
+
+      if (groups.length === 0) {
+        content.innerHTML = '<div class="empty">검색 결과가 없어요.</div>';
+        return;
+      }
+
+      groups.forEach((g) => {
+        const sec = document.createElement('section');
+        sec.className = 'group-sec';
+        sec.innerHTML = `<div class="group-title"><span>${g.title}</span><span>${g.list.length}건</span></div>`;
+        const listEl = document.createElement('div');
+        listEl.className = 'card-list';
+        g.list.forEach((it) => listEl.appendChild(renderCard(it, false)));
+        sec.appendChild(listEl);
+        content.appendChild(sec);
+      });
+    }
+  };
+
+  document.getElementById('tabMonthly').onclick = () => {
+    mode = 'monthly';
+    document.getElementById('tabMonthly').classList.add('active');
+    document.getElementById('tabAll').classList.remove('active');
+    render();
+  };
+  document.getElementById('tabAll').onclick = () => {
+    mode = 'all';
+    document.getElementById('tabAll').classList.add('active');
+    document.getElementById('tabMonthly').classList.remove('active');
+    render();
+  };
+  document.getElementById('searchInput').oninput = (e) => {
+    query = e.target.value;
+    render();
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>

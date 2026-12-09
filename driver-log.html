@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1B1F24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="운행일지">
+<meta name="description" content="대리운전 운행 기록을 날짜별로 적고 하루·한 달 수입과 지출을 한눈에 보는 운행일지">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231B1F24'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle'%3E%F0%9F%9A%95%3C/text%3E%3C/svg%3E">
+<title>대리운전 운행일지</title>
+<style>
+  :root {
+    --bg: #1B1F24;
+    --surface: #252A31;
+    --surface-2: #2F3640;
+    --bar: #16191D;
+    --ink: #F1F5F9;
+    --muted: #94A3B8;
+    --line: #343C47;
+    --accent: #F59E0B;
+    --route: #D99B26;
+    --income: #5CC8E6;
+    --net: #58D66D;
+    --expense: #F06262;
+    --btn: #2C333D;
+    --btn-line: #47515E;
+    --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    height: 100%;
+    overflow-x: hidden;
+  }
+  .app {
+    max-width: 560px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--surface);
+    border-bottom: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .icon-btn {
+    width: 38px;
+    height: 36px;
+    border-radius: 6px;
+    border: 1px solid var(--btn-line);
+    background: var(--btn);
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .topbar-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-align: center;
+    flex: 1;
+  }
+
+  .subbar {
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+  }
+  .month-btn {
+    width: 36px;
+    height: 30px;
+    border-radius: 5px;
+    border: 1px solid var(--btn-line);
+    background: var(--btn);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .month-label {
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 110px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 2px;
+  }
+  .date-banner {
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+    padding: 9px 14px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #CBD5E1;
+  }
+
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 16px;
+  }
+  .day-row {
+    display: grid;
+    grid-template-columns: 76px 52px 1fr;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    cursor: pointer;
+    align-items: center;
+  }
+  .day-row:active { background: var(--surface-2); }
+  .day-row.off { background: #1F242A; color: var(--muted); }
+  .day-row.empty-day { background: var(--bg); }
+  .day-col { display: flex; flex-direction: column; gap: 4px; }
+  .day-date { font-size: 14px; font-weight: 700; }
+  .day-net-lbl { font-size: 12px; color: var(--net); font-weight: 600; }
+  .mid-col { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+  .cnt-txt { font-weight: 700; color: var(--ink); }
+  .off-txt { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .hint-txt { color: var(--muted); font-size: 13px; }
+  .right-col { display: flex; flex-direction: column; gap: 3px; font-family: var(--mono); font-size: 13px; }
+  .amt-line { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .lbl-in { color: var(--income); font-family: var(--sans); font-size: 12px; }
+  .val-in { color: var(--income); font-weight: 700; }
+  .lbl-ex { color: var(--expense); font-family: var(--sans); font-size: 12px; }
+  .val-ex { color: var(--expense); font-weight: 700; }
+  .val-net { color: var(--net); font-weight: 700; font-family: var(--mono); font-size: 13px; }
+
+  .order-row {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    cursor: pointer;
+  }
+  .order-row:active { background: var(--surface-2); }
+  .order-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .order-left { display: flex; align-items: center; gap: 14px; }
+  .order-time { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--ink); }
+  .order-app { font-size: 14px; font-weight: 600; color: #E2E8F0; }
+  .order-in { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--income); }
+  .order-route { font-size: 13px; color: var(--route); font-weight: 600; }
+  .order-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .add-inline {
+    padding: 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    color: #E2E8F0;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .bottom-dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    background: var(--bar);
+    border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .sum-box {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 14px;
+    font-size: 13px;
+  }
+  .sum-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .sum-title { font-weight: 700; color: var(--ink); }
+  .btn-bar { display: grid; gap: 6px; padding: 8px 10px; }
+  .btn-bar.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .btn-bar.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .dock-btn {
+    height: 42px;
+    border-radius: 6px;
+    border: 1px solid var(--btn-line);
+    background: var(--btn);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .dock-btn.primary { border-color: var(--accent); color: #FDE68A; }
+
+  .panel { padding: 14px; }
+  .search-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--btn-line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    font-family: var(--sans);
+    margin-bottom: 12px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .stat-card h3 { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+  .stat-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .stat-line:last-child { border-bottom: none; }
+
+  /* Full-screen / Sheet Order Form matching screenshot */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.72);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border-top: 2px solid var(--accent);
+    border-radius: 14px 14px 0 0;
+    padding: 14px 14px calc(18px + env(safe-area-inset-bottom));
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid var(--accent);
+  }
+  .modal-head h2 { margin: 0; font-size: 16px; }
+  .form-row {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .form-row label {
+    font-size: 13px;
+    color: #CBD5E1;
+    text-align: right;
+    font-weight: 600;
+  }
+  .form-row label.plus { color: var(--income); }
+  .form-row label.minus { color: var(--expense); }
+  .form-row input, .form-row select {
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-bottom: 1px solid var(--btn-line);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    font-family: var(--sans);
+    border-radius: 4px;
+  }
+  .form-row input.in-txt { color: var(--income); font-family: var(--mono); font-weight: 700; }
+  .form-row input.ex-txt { color: var(--expense); font-family: var(--mono); font-weight: 700; }
+  .split-2 { display: grid; grid-template-columns: 1fr 110px; gap: 6px; }
+  .settle-box {
+    background: var(--bar);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 9px 12px;
+    margin: 12px 0 10px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 5px 14px;
+    font-size: 13px;
+  }
+  .modal-actions { display: flex; gap: 8px; }
+  .modal-actions button {
+    flex: 1;
+    height: 42px;
+    border-radius: 6px;
+    border: 1px solid var(--btn-line);
+    background: var(--btn);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .modal-actions .save { border-color: var(--accent); color: #FDE68A; }
+  .modal-actions .danger { color: var(--expense); border-color: var(--expense); flex: 0.55; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'daehwan_driver_log_v3';
+  const WEEKDAYS = ['일','월','화','수','목','금','토'];
+
+  function loadDays() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return {};
+  }
+
+  let days = loadDays();
+  function saveDays() { localStorage.setItem(STORAGE_KEY, JSON.stringify(days)); }
+
+  const todayStr = () => {
+    const t = new Date();
+    const p2 = (n) => String(n).padStart(2, '0');
+    return `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}`;
+  };
+
+  let state = {
+    view: 'month',
+    year: Number(todayStr().slice(0, 4)),
+    month: Number(todayStr().slice(5, 7)),
+    selectedDate: todayStr(),
+    searchQuery: ''
+  };
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const won = (n) => '₩' + Math.round(n).toLocaleString('ko-KR');
+  const formatTimeKo = (hhmm) => {
+    const [h, m] = (hhmm || '00:00').split(':');
+    return `${h}시 ${m}분`;
+  };
+  const dateKey = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+  const getDayData = (dk) => days[dk] || { off: false, extraExpense: 0, expenseMemo: '', orders: [] };
+  const orderIncome = (o) => Number(o.fare || 0) + Number(o.viaFee || 0) + Number(o.tip || 0);
+  const orderExpense = (o) => Number(o.fee || 0) + Number(o.transit || 0);
+
+  function dayTotals(dk) {
+    const d = getDayData(dk);
+    const income = d.orders.reduce((s, o) => s + orderIncome(o), 0);
+    const orderExp = d.orders.reduce((s, o) => s + orderExpense(o), 0);
+    const expense = orderExp + Number(d.extraExpense || 0);
+    return { count: d.orders.length, income, expense, net: income - expense, off: d.off };
+  }
+
+  function monthTotals(y, m) {
+    const prefix = `${y}-${pad(m)}-`;
+    let workDays = 0, offDays = 0, count = 0, income = 0, expense = 0;
+    Object.keys(days).filter((k) => k.startsWith(prefix)).forEach((k) => {
+      const t = dayTotals(k);
+      if (t.off) offDays++;
+      else if (t.count > 0 || t.expense > 0) {
+        workDays++;
+        count += t.count;
+        income += t.income;
+        expense += t.expense;
+      }
+    });
+    return { workDays, offDays, count, income, expense, net: income - expense };
+  }
+
+  function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+  document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'modalBackdrop') closeModal();
+  });
+
+  function openOrderModal(dk, orderId) {
+    const d = getDayData(dk);
+    const existing = orderId ? d.orders.find((o) => o.id === orderId) : null;
+    const now = new Date();
+    const defaultTime = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const [y, m, day] = dk.split('-').map(Number);
+    const wd = WEEKDAYS[new Date(y, m - 1, day).getDay()];
+
+    const box = document.getElementById('modalBox');
+    box.innerHTML = `
+      <div class="modal-head">
+        <h2>${existing ? '오더 수정' : '오더 추가'} [ ${y}년 ${pad(m)}월 ${pad(day)}일 (${wd}) ]</h2>
+        ${existing ? '<button type="button" id="btnTopDel" style="background:none;border:none;color:var(--expense);font-weight:700;cursor:pointer;">삭제</button>' : ''}
+      </div>
+      <div class="form-row">
+        <label>오더일시 :</label>
+        <div class="split-2">
+          <input type="date" id="fDate" value="${dk}">
+          <input type="time" id="fTime" value="${existing ? existing.time : defaultTime}">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>출발지 :</label>
+        <input type="text" id="fFrom" value="${existing ? existing.from : ''}" placeholder="예: 가락동">
+      </div>
+      <div class="form-row">
+        <label>도착지 :</label>
+        <input type="text" id="fTo" value="${existing ? existing.to : ''}" placeholder="예: 사당동 30분">
+      </div>
+      <div class="form-row">
+        <label>경유지 :</label>
+        <input type="text" id="fVia" value="${existing ? (existing.via || '') : ''}" placeholder="ex) 가능역, 녹양역">
+      </div>
+      <div class="form-row">
+        <label class="plus">요금 :</label>
+        <input type="number" class="in-txt" id="fFare" value="${existing ? existing.fare : ''}" placeholder="25000" inputmode="numeric">
+      </div>
+      <div class="form-row">
+        <label class="plus">+ 경유 :</label>
+        <input type="number" class="in-txt" id="fViaFee" value="${existing && existing.viaFee ? existing.viaFee : ''}" placeholder="요금 외 받은 경유지 추가 요금" inputmode="numeric">
+      </div>
+      <div class="form-row">
+        <label class="plus">+ 팁 :</label>
+        <input type="number" class="in-txt" id="fTip" value="${existing && existing.tip ? existing.tip : ''}" placeholder="요금 외 받은 수고비" inputmode="numeric">
+      </div>
+      <div class="form-row">
+        <label class="minus">- 수수료 :</label>
+        <input type="number" class="ex-txt" id="fFee" value="${existing && existing.fee ? existing.fee : ''}" placeholder="자동 20% 또는 직접 입력" inputmode="numeric">
+      </div>
+      <div class="form-row">
+        <label class="minus">- 교통비 :</label>
+        <div class="split-2">
+          <input type="number" class="ex-txt" id="fTransit" value="${existing && existing.transit ? existing.transit : ''}" placeholder="오더 or 복귀" inputmode="numeric">
+          <select id="fTransitType">
+            <option value="" ${!existing || !existing.transitType ? 'selected' : ''}>교통수단</option>
+            <option value="버스" ${existing && existing.transitType === '버스' ? 'selected' : ''}>버스</option>
+            <option value="지하철" ${existing && existing.transitType === '지하철' ? 'selected' : ''}>지하철</option>
+            <option value="택시" ${existing && existing.transitType === '택시' ? 'selected' : ''}>택시</option>
+            <option value="셔틀" ${existing && existing.transitType === '셔틀' ? 'selected' : ''}>셔틀</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>프로그램 :</label>
+        <input type="text" id="fApp" list="appPresets" value="${existing ? existing.app : '로지A'}" placeholder="로지A, 콜마너, 카카오">
+        <datalist id="appPresets">
+          <option value="로지A">
+          <option value="콜마너">
+          <option value="카카오">
+          <option value="티맵">
+          <option value="직접콜">
+        </datalist>
+      </div>
+      <div class="form-row">
+        <label>특이사항 :</label>
+        <input type="text" id="fMemo" value="${existing ? (existing.memo || '') : ''}" placeholder="ex) 즉후, 후불, 연락처 등등..">
+      </div>
+
+      <div class="settle-box">
+        <div class="sum-row"><span class="sum-title">[ 정산 ]</span><span></span></div>
+        <div class="sum-row"><span class="lbl-in">수입 :</span><span class="val-in" id="pvIn">₩0</span></div>
+        <div class="sum-row"><span class="day-net-lbl">순익 :</span><span class="val-net" id="pvNet">₩0</span></div>
+        <div class="sum-row"><span class="lbl-ex">지출 :</span><span class="val-ex" id="pvEx">-₩0</span></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btnCancelOrder">취 소</button>
+        <button type="button" class="save" id="btnSaveOrder">${existing ? '수 정' : '저 장'}</button>
+      </div>
+    `;
+    document.getElementById('modalBackdrop').classList.add('open');
+
+    const fFare = document.getElementById('fFare');
+    const fViaFee = document.getElementById('fViaFee');
+    const fTip = document.getElementById('fTip');
+    const fFee = document.getElementById('fFee');
+    const fTransit = document.getElementById('fTransit');
+    let feeTouched = Boolean(existing);
+
+    const updatePreview = () => {
+      const inc = Number(fFare.value || 0) + Number(fViaFee.value || 0) + Number(fTip.value || 0);
+      const exp = Number(fFee.value || 0) + Number(fTransit.value || 0);
+      document.getElementById('pvIn').textContent = won(inc);
+      document.getElementById('pvEx').textContent = '-' + won(exp);
+      document.getElementById('pvNet').textContent = won(inc - exp);
+    };
+
+    fFare.oninput = () => {
+      if (!feeTouched) {
+        const fareVal = Number(fFare.value || 0);
+        fFee.value = fareVal ? Math.round(fareVal * 0.2) : '';
+      }
+      updatePreview();
+    };
+    fFee.oninput = () => { feeTouched = true; updatePreview(); };
+    [fViaFee, fTip, fTransit].forEach((el) => { el.oninput = updatePreview; });
+    updatePreview();
+
+    document.getElementById('btnCancelOrder').onclick = closeModal;
+    if (existing) {
+      document.getElementById('btnTopDel').onclick = () => {
+        d.orders = d.orders.filter((o) => o.id !== existing.id);
+        days[dk] = d;
+        saveDays();
+        closeModal();
+        render();
+      };
+    }
+    document.getElementById('btnSaveOrder').onclick = () => {
+      const targetDate = document.getElementById('fDate').value || dk;
+      const item = {
+        id: existing ? existing.id : 'o_' + Date.now(),
+        time: document.getElementById('fTime').value || '00:00',
+        from: document.getElementById('fFrom').value.trim() || '출발',
+        to: document.getElementById('fTo').value.trim() || '도착',
+        via: document.getElementById('fVia').value.trim(),
+        fare: Number(fFare.value || 0),
+        viaFee: Number(fViaFee.value || 0),
+        tip: Number(fTip.value || 0),
+        fee: Number(fFee.value || 0),
+        transit: Number(fTransit.value || 0),
+        transitType: document.getElementById('fTransitType').value,
+        app: document.getElementById('fApp').value.trim() || '기타',
+        memo: document.getElementById('fMemo').value.trim()
+      };
+      if (existing && targetDate !== dk) {
+        days[dk].orders = days[dk].orders.filter((o) => o.id !== existing.id);
+      }
+      if (!days[targetDate]) days[targetDate] = { off: false, extraExpense: 0, expenseMemo: '', orders: [] };
+      days[targetDate].off = false;
+      if (existing && targetDate === dk) {
+        days[targetDate].orders = days[targetDate].orders.map((o) => o.id === existing.id ? item : o);
+      } else {
+        days[targetDate].orders.push(item);
+      }
+      days[targetDate].orders.sort((a, b) => a.time.localeCompare(b.time));
+      state.selectedDate = targetDate;
+      saveDays();
+      closeModal();
+      render();
+    };
+  }
+
+  function openDaySettingModal(dk) {
+    const d = getDayData(dk);
+    const box = document.getElementById('modalBox');
+    box.innerHTML = `
+      <div class="modal-head"><h2>${dk} 기타 지출 · 휴무 설정</h2></div>
+      <div class="form-row">
+        <label class="minus">기타 지출 :</label>
+        <input type="number" class="ex-txt" id="fDayExp" value="${d.extraExpense || 0}" inputmode="numeric">
+      </div>
+      <div class="form-row">
+        <label>지출 메모 :</label>
+        <input type="text" id="fDayMemo" value="${d.expenseMemo || ''}" placeholder="예: 식대, 셔틀, 충전비">
+      </div>
+      <div class="form-row">
+        <label>휴무 여부 :</label>
+        <div><label style="text-align:left;cursor:pointer;"><input type="checkbox" id="fDayOff" ${d.off ? 'checked' : ''} style="width:auto;margin-right:6px;">이 날 휴무로 표시</label></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btnCancelDay">취 소</button>
+        <button type="button" class="save" id="btnSaveDay">적 용</button>
+      </div>
+    `;
+    document.getElementById('modalBackdrop').classList.add('open');
+    document.getElementById('btnCancelDay').onclick = closeModal;
+    document.getElementById('btnSaveDay').onclick = () => {
+      if (!days[dk]) days[dk] = { off: false, extraExpense: 0, expenseMemo: '', orders: [] };
+      days[dk].extraExpense = Number(document.getElementById('fDayExp').value || 0);
+      days[dk].expenseMemo = document.getElementById('fDayMemo').value.trim();
+      days[dk].off = document.getElementById('fDayOff').checked;
+      saveDays();
+      closeModal();
+      render();
+    };
+  }
+
+  function exportCSV() {
+    const rows = [['날짜','휴무','시간','프로그램','출발지','도착지','경유지','요금','경유추가','팁','수수료','교통비','교통수단','순익','특이사항']];
+    Object.keys(days).sort().forEach((dk) => {
+      const d = days[dk];
+      if (d.off) {
+        rows.push([dk, '휴무', '', '', '', '', '', 0, 0, 0, 0, 0, '', 0, '']);
+      } else {
+        d.orders.forEach((o) => {
+          const inc = orderIncome(o);
+          const exp = orderExpense(o);
+          rows.push([dk, '', o.time, o.app, o.from, o.to, o.via || '', o.fare, o.viaFee || 0, o.tip || 0, o.fee || 0, o.transit || 0, o.transitType || '', inc - exp, o.memo || '']);
+        });
+      }
+    });
+    const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `대리운전_운행일지_${state.year}_${pad(state.month)}.csv`;
+    a.click();
+  }
+
+  function render() {
+    const app = document.getElementById('app');
+    if (state.view === 'month') {
+      const lastDay = new Date(state.year, state.month, 0).getDate();
+      const mt = monthTotals(state.year, state.month);
+      let listHtml = '';
+      for (let d = 1; d <= lastDay; d++) {
+        const dk = dateKey(state.year, state.month, d);
+        const dt = new Date(state.year, state.month - 1, d);
+        const wd = WEEKDAYS[dt.getDay()];
+        const t = dayTotals(dk);
+        if (t.off) {
+          listHtml += `
+            <div class="day-row off" data-dk="${dk}">
+              <div class="day-col"><div class="day-date">${pad(d)} (${wd})</div></div>
+              <div class="mid-col"><span class="off-txt">휴무</span></div>
+              <div class="right-col"></div>
+            </div>`;
+        } else if (t.count === 0 && t.expense === 0) {
+          listHtml += `
+            <div class="day-row empty-day" data-dk="${dk}">
+              <div class="day-col"><div class="day-date">${pad(d)} (${wd})</div></div>
+              <div class="mid-col" style="grid-column:span 2"><span class="hint-txt">&lt;일지 입력&gt;</span></div>
+            </div>`;
+        } else {
+          listHtml += `
+            <div class="day-row" data-dk="${dk}">
+              <div class="day-col">
+                <div class="day-date">${pad(d)} (${wd})</div>
+                <div class="day-net-lbl">순익 :</div>
+              </div>
+              <div class="mid-col">
+                <div class="cnt-txt">${t.count}건</div>
+                <div class="val-net">${won(t.net)}</div>
+              </div>
+              <div class="right-col">
+                <div class="amt-line"><span class="lbl-in">수입 :</span><span class="val-in">${won(t.income)}</span></div>
+                <div class="amt-line"><span class="lbl-ex">지출 :</span><span class="val-ex">-${won(t.expense)}</span></div>
+              </div>
+            </div>`;
+        }
+      }
+
+      app.innerHTML = `
+        <header class="topbar">
+          <button class="icon-btn" id="btnToday" title="오늘">📅</button>
+          <div class="topbar-title">운행 일지</div>
+          <button class="icon-btn" id="btnTopSearch" title="검색">🔍</button>
+        </header>
+        <div class="subbar">
+          <button class="month-btn" id="btnPrevM">◀</button>
+          <div class="month-label">${state.year}년 ${state.month}월</div>
+          <button class="month-btn" id="btnNextM">▶</button>
+        </div>
+        <div class="main">${listHtml}</div>
+        <div class="bottom-dock">
+          <div class="sum-box">
+            <div class="sum-row"><span class="sum-title">[ ${mt.workDays}일 합계 ]</span><span>${mt.count}건</span></div>
+            <div class="sum-row"><span class="lbl-in">수입 :</span><span class="val-in">${won(mt.income)}</span></div>
+            <div class="sum-row"><span class="day-net-lbl">순익 :</span><span class="val-net">${won(mt.net)}</span></div>
+            <div class="sum-row"><span class="lbl-ex">지출 :</span><span class="val-ex">-${won(mt.expense)}</span></div>
+          </div>
+          <div class="btn-bar cols-4">
+            <button class="dock-btn primary" id="btnGoInput">일지 입력</button>
+            <button class="dock-btn" id="btnGoSearch">검색</button>
+            <button class="dock-btn" id="btnGoStats">통계</button>
+            <button class="dock-btn" id="btnGoDetail">합계 상세</button>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll('.day-row').forEach((el) => {
+        el.onclick = () => { state.selectedDate = el.dataset.dk; state.view = 'day'; render(); };
+      });
+      document.getElementById('btnPrevM').onclick = () => {
+        if (state.month === 1) { state.year--; state.month = 12; } else state.month--;
+        render();
+      };
+      document.getElementById('btnNextM').onclick = () => {
+        if (state.month === 12) { state.year++; state.month = 1; } else state.month++;
+        render();
+      };
+      document.getElementById('btnToday').onclick = () => {
+        const t = todayStr();
+        state.selectedDate = t;
+        state.year = Number(t.slice(0, 4)); state.month = Number(t.slice(5, 7)); state.view = 'day'; render();
+      };
+      document.getElementById('btnTopSearch').onclick = () => { state.view = 'search'; render(); };
+      document.getElementById('btnGoInput').onclick = () => { state.view = 'day'; render(); };
+      document.getElementById('btnGoSearch').onclick = () => { state.view = 'search'; render(); };
+      document.getElementById('btnGoStats').onclick = () => { state.view = 'stats'; render(); };
+      document.getElementById('btnGoDetail').onclick = () => { state.view = 'detail'; render(); };
+    } else if (state.view === 'day') {
+      const dk = state.selectedDate;
+      const [y, m, d] = dk.split('-').map(Number);
+      const wd = WEEKDAYS[new Date(y, m - 1, d).getDay()];
+      const data = getDayData(dk);
+      const t = dayTotals(dk);
+
+      let ordersHtml = data.orders.map((o) => {
+        const inc = orderIncome(o);
+        const exp = orderExpense(o);
+        const extras = [o.via ? `경유:${o.via}` : '', o.memo ? o.memo : '', exp ? `지출:-${won(exp)}` : ''].filter(Boolean).join(' · ');
+        return `
+          <div class="order-row" data-oid="${o.id}">
+            <div class="order-top">
+              <div class="order-left">
+                <span class="order-time">[ ${formatTimeKo(o.time)} ]</span>
+                <span class="order-app">${o.app}</span>
+              </div>
+              <div class="order-in"><span class="lbl-in" style="margin-right:6px;">수입 :</span>${won(inc)}</div>
+            </div>
+            <div class="order-route">${o.from} ▷ ${o.to}</div>
+            ${extras ? `<div class="order-sub">${extras}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      app.innerHTML = `
+        <header class="topbar">
+          <button class="icon-btn" id="btnBack">◀</button>
+          <div class="topbar-title">일지 입력</div>
+          <button class="icon-btn" id="btnDayEdit" title="기타 지출·휴무 설정">✏️</button>
+        </header>
+        <div class="date-banner">출근일자 : ${y}년 ${pad(m)}월 ${pad(d)}일 (${wd})${data.off ? ' · 휴무' : ''}</div>
+        <div class="main">
+          ${ordersHtml}
+          <div class="add-inline" id="btnAddInline">&lt;오더 추가&gt;</div>
+        </div>
+        <div class="bottom-dock">
+          <div class="sum-box">
+            <div class="sum-row"><span class="sum-title">[ 일일 합계 ]</span><span>${t.count}건</span></div>
+            <div class="sum-row"><span class="lbl-in">수입 :</span><span class="val-in">${won(t.income)}</span></div>
+            <div class="sum-row"><span class="day-net-lbl">순익 :</span><span class="val-net">${won(t.net)}</span></div>
+            <div class="sum-row"><span class="lbl-ex">지출 :</span><span class="val-ex">-${won(t.expense)}</span></div>
+          </div>
+          <div class="btn-bar cols-2">
+            <button class="dock-btn primary" id="btnAddOrder">오더 추가</button>
+            <button class="dock-btn" id="btnDayDetail">합계 상세</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnBack').onclick = () => { state.view = 'month'; render(); };
+      document.getElementById('btnDayEdit').onclick = () => openDaySettingModal(dk);
+      document.getElementById('btnAddInline').onclick = () => openOrderModal(dk, null);
+      document.getElementById('btnAddOrder').onclick = () => openOrderModal(dk, null);
+      document.getElementById('btnDayDetail').onclick = () => { state.view = 'detail'; render(); };
+      document.querySelectorAll('.order-row').forEach((el) => {
+        el.onclick = () => openOrderModal(dk, el.dataset.oid);
+      });
+    } else if (state.view === 'search') {
+      const q = state.searchQuery.trim().toLowerCase();
+      const matches = [];
+      Object.keys(days).sort().reverse().forEach((dk) => {
+        days[dk].orders.forEach((o) => {
+          const hay = `${dk} ${o.app} ${o.from} ${o.to} ${o.via || ''} ${o.memo || ''}`.toLowerCase();
+          if (!q || hay.includes(q)) matches.push({ dk, o });
+        });
+      });
+
+      app.innerHTML = `
+        <header class="topbar">
+          <button class="icon-btn" id="btnBack">◀</button>
+          <div class="topbar-title">오더 검색</div>
+          <div style="width:38px"></div>
+        </header>
+        <div class="main panel">
+          <input class="search-input" id="searchBox" placeholder="출발지, 도착지, 경유지, 프로그램, 메모 검색" value="${state.searchQuery}">
+          ${matches.slice(0, 60).map(({ dk, o }) => `
+            <div class="order-row" data-dk="${dk}" style="border-radius:8px;margin-bottom:6px;border:1px solid var(--line);">
+              <div class="order-top">
+                <span class="order-time">${dk} · ${formatTimeKo(o.time)} · ${o.app}</span>
+                <span class="order-in">${won(orderIncome(o))}</span>
+              </div>
+              <div class="order-route">${o.from} ▷ ${o.to}</div>
+            </div>
+          `).join('') || '<p style="color:var(--muted);text-align:center;">검색 결과가 없어요.</p>'}
+        </div>
+      `;
+      document.getElementById('btnBack').onclick = () => { state.view = 'month'; render(); };
+      const sb = document.getElementById('searchBox');
+      sb.focus();
+      sb.oninput = (e) => { state.searchQuery = e.target.value; render(); };
+      document.querySelectorAll('.order-row[data-dk]').forEach((el) => {
+        el.onclick = () => { state.selectedDate = el.dataset.dk; state.view = 'day'; render(); };
+      });
+    } else if (state.view === 'stats' || state.view === 'detail') {
+      const mt = monthTotals(state.year, state.month);
+      const prefix = `${state.year}-${pad(state.month)}-`;
+      const byApp = {};
+      let sumFee = 0, sumTransit = 0, sumExtra = 0;
+      Object.keys(days).filter((k) => k.startsWith(prefix)).forEach((k) => {
+        sumExtra += Number(days[k].extraExpense || 0);
+        days[k].orders.forEach((o) => {
+          if (!byApp[o.app]) byApp[o.app] = { count: 0, income: 0 };
+          byApp[o.app].count++;
+          byApp[o.app].income += orderIncome(o);
+          sumFee += Number(o.fee || 0);
+          sumTransit += Number(o.transit || 0);
+        });
+      });
+
+      const avgNet = mt.workDays ? mt.net / mt.workDays : 0;
+      const avgOrder = mt.count ? mt.income / mt.count : 0;
+
+      app.innerHTML = `
+        <header class="topbar">
+          <button class="icon-btn" id="btnBack">◀</button>
+          <div class="topbar-title">${state.year}년 ${state.month}월 ${state.view === 'stats' ? '통계' : '합계 상세'}</div>
+          <button class="icon-btn" id="btnCsv" title="CSV 내보내기">⬇️</button>
+        </header>
+        <div class="main panel">
+          <div class="stat-card">
+            <h3>월간 요약</h3>
+            <div class="stat-line"><span>출근일 / 휴무일</span><strong>${mt.workDays}일 / ${mt.offDays}일</strong></div>
+            <div class="stat-line"><span>총 오더 건수</span><strong>${mt.count}건</strong></div>
+            <div class="stat-line"><span>총 수입</span><strong class="val-in">${won(mt.income)}</strong></div>
+            <div class="stat-line"><span>총 지출 (수수료+교통+기타)</span><strong class="val-ex">-${won(mt.expense)}</strong></div>
+            <div class="stat-line"><span>총 순익</span><strong class="val-net">${won(mt.net)}</strong></div>
+            <div class="stat-line"><span>일 평균 순익</span><strong>${won(avgNet)}</strong></div>
+            <div class="stat-line"><span>건당 평균 단가</span><strong>${won(avgOrder)}</strong></div>
+          </div>
+          <div class="stat-card">
+            <h3>지출 세부</h3>
+            <div class="stat-line"><span>콜 수수료 합계</span><strong class="val-ex">-${won(sumFee)}</strong></div>
+            <div class="stat-line"><span>교통비 합계</span><strong class="val-ex">-${won(sumTransit)}</strong></div>
+            <div class="stat-line"><span>기타 일일 지출</span><strong class="val-ex">-${won(sumExtra)}</strong></div>
+          </div>
+          <div class="stat-card">
+            <h3>프로그램별 실적</h3>
+            ${Object.entries(byApp).sort((a, b) => b[1].income - a[1].income).map(([appName, s]) => `
+              <div class="stat-line">
+                <span>${appName} (${s.count}건)</span>
+                <strong class="val-in">${won(s.income)}</strong>
+              </div>
+            `).join('') || '<p style="color:var(--muted);">이번 달 기록이 없어요.</p>'}
+          </div>
+        </div>
+      `;
+      document.getElementById('btnBack').onclick = () => { state.view = 'month'; render(); };
+      document.getElementById('btnCsv').onclick = exportCSV;
+    }
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
