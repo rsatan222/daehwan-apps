@@ -1073,6 +1073,27 @@
     lockPw.focus();
   }
 
+  // 복호화한 기록을 이 기기의 저장소로 합치기 (날짜별·오더 id별)
+  function mergeVaultData(data) {
+    const remote = data[STORAGE_KEY];
+    if (!remote || typeof remote !== 'object') return;
+    let local = {};
+    try { local = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (e) { local = {}; }
+    if (typeof local !== 'object' || Array.isArray(local)) local = {};
+    Object.keys(remote).forEach((dk) => {
+      const r = remote[dk] || {};
+      const l = local[dk];
+      if (!l || !Array.isArray(l.orders)) { local[dk] = r; return; }
+      const seen = new Set(l.orders.map((o) => o.id));
+      (r.orders || []).forEach((o) => { if (!seen.has(o.id)) l.orders.push(o); });
+      l.orders.sort((a, b) => String(a.time).localeCompare(String(b.time)));
+      if (l.extraExpense === undefined) l.extraExpense = r.extraExpense || 0;
+      if (l.expenseMemo === undefined) l.expenseMemo = r.expenseMemo || '';
+      if (l.off === undefined) l.off = !!r.off;
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(local));
+  }
+
   document.getElementById('lockForm').onsubmit = async (e) => {
     e.preventDefault();
     const pw = lockPw.value;
@@ -1085,9 +1106,7 @@
     lockMsg.textContent = '';
     try {
       const data = await decryptVault(pw);
-      Object.keys(data).forEach((k) => {
-        if (localStorage.getItem(k) === null) localStorage.setItem(k, JSON.stringify(data[k]));
-      });
+      mergeVaultData(data);
       sessionStorage.setItem(UNLOCK_FLAG, '1');
       hideLock();
       startApp();
@@ -1100,7 +1119,7 @@
     }
   };
 
-  if (sessionStorage.getItem(UNLOCK_FLAG) === '1') {
+  if (sessionStorage.getItem(UNLOCK_FLAG) === '1' && Object.keys(loadDays()).length > 0) {
     hideLock();
     startApp();
   } else {

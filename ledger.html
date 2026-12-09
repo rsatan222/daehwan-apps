@@ -821,7 +821,7 @@
     }
   };
 
-  if (sessionStorage.getItem(UNLOCK_FLAG) === '1') {
+  if (sessionStorage.getItem(UNLOCK_FLAG) === '1' && loadAll().length > 0) {
     hideLock();
   } else {
     showLock();
