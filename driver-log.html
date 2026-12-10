@@ -126,7 +126,7 @@
   }
   .day-row {
     display: grid;
-    grid-template-columns: 76px 52px 1fr;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 8px;
     padding: 10px 14px;
     border-bottom: 1px solid var(--line);
@@ -145,7 +145,8 @@
   .off-txt { color: var(--muted); font-size: 13px; font-weight: 600; }
   .hint-txt { color: var(--muted); font-size: 13px; }
   .right-col { display: flex; flex-direction: column; gap: 3px; font-family: var(--mono); font-size: 13px; }
-  .amt-line { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .day-col, .mid-col, .right-col { white-space: nowrap; }
+  .amt-line { display: flex; justify-content: space-between; align-items: center; gap: 6px; white-space: nowrap; }
   .lbl-in { color: var(--income); font-family: var(--sans); font-size: 12px; }
   .val-in { color: var(--income); font-weight: 700; }
   .lbl-ex { color: var(--expense); font-family: var(--sans); font-size: 12px; }
@@ -303,7 +304,31 @@
   }
   .form-row input.in-txt { color: var(--income); font-family: var(--mono); font-weight: 700; }
   .form-row input.ex-txt { color: var(--expense); font-family: var(--mono); font-weight: 700; }
-  .split-2 { display: grid; grid-template-columns: 1fr 110px; gap: 6px; }
+  .split-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  /* 날짜·시간 칸: 안드로이드 크롬이 '오후 10:20'처럼 길게 그려도 잘리지 않게 여백·글자 크기를 줄인다 */
+  .split-2 input[type="date"],
+  .split-2 input[type="time"] {
+    padding: 8px 4px;
+    font-size: 13px;
+    min-width: 0;
+    letter-spacing: -0.2px;
+  }
+  .split-2 input[type="date"]::-webkit-datetime-edit,
+  .split-2 input[type="time"]::-webkit-datetime-edit { padding: 0; }
+  .split-2 input[type="date"]::-webkit-calendar-picker-indicator,
+  .split-2 input[type="time"]::-webkit-calendar-picker-indicator {
+    width: 15px;
+    height: 15px;
+    margin: 0 0 0 2px;
+    padding: 0;
+    opacity: 0.7;
+  }
+  /* 좁은 폰(360px급): 모달 여백과 라벨 칸을 줄여 날짜·시간 칸에 폭을 더 준다 */
+  @media (max-width: 380px) {
+    .modal { padding-left: 10px; padding-right: 10px; }
+    .form-row { grid-template-columns: 72px minmax(0, 1fr); gap: 6px; }
+    .form-row label { font-size: 12px; }
+  }
   .prog-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .prog-chip {
     padding: 8px 11px;
