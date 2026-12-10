@@ -621,7 +621,12 @@
       // 다른 기기에서 지운 항목은 이 기기에서도 지운다
       prev.forEach((id) => { if (!sheetIds.has(id)) localStorage.removeItem(keyOf(id)); });
       // 시트 내용을 이 기기에 반영 (삭제 대기 중인 항목은 제외)
-      rows.forEach((r) => { if (!pdel.has(r.id)) localStorage.setItem(keyOf(r.id), JSON.stringify(r)); });
+      rows.forEach((r) => {
+        if (pdel.has(r.id)) return;
+        localStorage.setItem(keyOf(r.id), JSON.stringify(r));
+        // 예전 버전이 tx_ 를 한 번 더 붙여 만든 중복 키가 있으면 지운다
+        if (String(r.id).indexOf('tx_') === 0) localStorage.removeItem('tx_' + r.id);
+      });
       if (pdel.size) await postSync({ action: 'deleteLedger', ids: Array.from(pdel) });
       if (pending.length) await postSync({ action: 'upsertLedger', rows: pending });
       const next = new Set(sheetIds);
