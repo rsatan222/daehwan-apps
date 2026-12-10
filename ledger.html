@@ -233,7 +233,13 @@
     font-weight: 700;
   }
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  @media (max-width: 400px) { .row-2 { grid-template-columns: 1fr; } }
+  @media (max-width: 400px) {
+    .row-2 { grid-template-columns: 1fr; }
+    /* 좁은 폰에서 금액이 …로 잘리지 않게 */
+    .sum-card { padding: 10px 9px 9px; }
+    .sum-card .val { font-size: 12.5px; letter-spacing: -0.02em; }
+    .lock-btn { flex: 0 0 auto; white-space: nowrap; }
+  }
 
   .submit-btn {
     width: 100%;
