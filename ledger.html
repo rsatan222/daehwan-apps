@@ -528,6 +528,12 @@
 
   const fmt = (n) => Number(n || 0).toLocaleString('ko-KR') + '원';
 
+  // 시트의 id는 이미 tx_ 로 시작한다. 저장 키와 시트 id를 같게 유지한다.
+  const keyOf = (id) => {
+    const s = String(id);
+    return s.indexOf('tx_') === 0 ? s : 'tx_' + s;
+  };
+
   const loadAll = () => {
     const items = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -613,9 +619,9 @@
       const pdel = readSet(PDEL_KEY);
       const pending = loadAll().filter((x) => !prev.has(x.id) && !pdel.has(x.id) && !sheetIds.has(x.id));
       // 다른 기기에서 지운 항목은 이 기기에서도 지운다
-      prev.forEach((id) => { if (!sheetIds.has(id)) localStorage.removeItem('tx_' + id); });
+      prev.forEach((id) => { if (!sheetIds.has(id)) localStorage.removeItem(keyOf(id)); });
       // 시트 내용을 이 기기에 반영 (삭제 대기 중인 항목은 제외)
-      rows.forEach((r) => { if (!pdel.has(r.id)) localStorage.setItem('tx_' + r.id, JSON.stringify(r)); });
+      rows.forEach((r) => { if (!pdel.has(r.id)) localStorage.setItem(keyOf(r.id), JSON.stringify(r)); });
       if (pdel.size) await postSync({ action: 'deleteLedger', ids: Array.from(pdel) });
       if (pending.length) await postSync({ action: 'upsertLedger', rows: pending });
       const next = new Set(sheetIds);
@@ -777,7 +783,7 @@
         delBtn.textContent = confirming ? '확인' : '삭제';
         delBtn.onclick = () => {
           if (state.confirmDeleteId === x.id) {
-            localStorage.removeItem('tx_' + x.id);
+            localStorage.removeItem(keyOf(x.id));
             state.confirmDeleteId = null;
             render();
             pushDelete(x.id);
@@ -845,9 +851,9 @@
     const memo = document.getElementById('memoInput').value.trim();
     if (!amount || amount <= 0) { msg.textContent = '금액을 1원 이상 입력해 주세요.'; return; }
     msg.textContent = '';
-    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const id = 'tx_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const item = { id, date, type: state.type, category: state.category, amount, memo, createdAt: Date.now() };
-    localStorage.setItem('tx_' + id, JSON.stringify(item));
+    localStorage.setItem(keyOf(id), JSON.stringify(item));
     const parts = date.split('-');
     state.year = parseInt(parts[0], 10);
     state.month = parseInt(parts[1], 10);
