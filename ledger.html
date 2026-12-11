@@ -240,8 +240,14 @@
     .title-block { flex: 1 1 100%; min-width: 0; }
     .title-block h1 { white-space: nowrap; font-size: 20px; }
     .head-actions { flex: 1 1 100%; justify-content: space-between; }
-    .sum-card { padding: 10px 9px 9px; }
-    .sum-card .val { font-size: 12.5px; letter-spacing: -0.02em; }
+    /* 좁은 폰: 합계 카드 금액(3,733,426원 / +10,000,000원)이 겹치거나 잘리지 않게 */
+    .summary-grid { gap: 8px; }
+    .sum-card { padding: 10px 6px 9px; }
+    .sum-card .lbl { font-size: 10.5px; }
+    .sum-card .val {
+      font-size: clamp(10px, 3.15vw, 11.5px);
+      letter-spacing: 0;
+    }
     .lock-btn { flex: 0 0 auto; white-space: nowrap; }
   }
 
