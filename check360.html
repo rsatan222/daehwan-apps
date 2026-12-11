@@ -13,7 +13,16 @@
 <iframe id="f" class="frame" src="./driver-log.html" title="360 미리보기"></iframe>
 <script>
   var q = new URLSearchParams(location.search);
-  document.getElementById('f').src = './' + (q.get('p') || 'driver-log') + '.html?v=' + (q.get('v') || Date.now());
+  var f = document.getElementById('f');
+  f.addEventListener('load', function () {
+    try {
+      var d = f.contentDocument;
+      var st = d.createElement('style');
+      st.textContent = 'html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{width:0;height:0}';
+      d.head.appendChild(st);
+    } catch (e) {}
+  });
+  f.src = './' + (q.get('p') || 'driver-log') + '.html?v=' + (q.get('v') || Date.now());
 </script>
 </body>
 </html>
