@@ -12,8 +12,8 @@
 <body>
 <iframe id="f" class="frame" src="./index.html" title="360 미리보기"></iframe>
 <script>
-  var p = new URLSearchParams(location.search).get('p');
-  if (p) document.getElementById('f').src = './' + p + '.html';
+  var q = new URLSearchParams(location.search);
+  document.getElementById('f').src = './' + (q.get('p') || 'index') + '.html?v=' + (q.get('v') || Date.now());
 </script>
 </body>
 </html>
