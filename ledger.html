@@ -404,8 +404,73 @@
   .lock-card button:disabled { opacity: 0.6; }
   .lock-msg { min-height: 18px; margin-top: 10px; font-size: 12.5px; color: var(--expense); font-weight: 600; }
 </style>
+<style id="app-nav-style">
+  /* ── 앱 이동 네비게이션 (상단 고정) ── */
+  :root { --app-nav-h: calc(48px + env(safe-area-inset-top)); }
+  .app-nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding-top: env(safe-area-inset-top);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+  }
+  .app-nav-in {
+    max-width: var(--nav-max, 920px);
+    margin: 0 auto;
+    height: 48px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: 4px;
+    padding: 0 8px;
+  }
+  .app-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    height: 38px;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .app-nav a .nv-i { font-size: 15px; line-height: 1; }
+  .app-nav a.active {
+    background: var(--nav-on);
+    color: var(--nav-on-ink);
+    font-weight: 800;
+  }
+  .app-nav a:active { opacity: 0.65; }
+  @media (hover: hover) {
+    .app-nav a:not(.active):hover { background: var(--surface-2); color: var(--ink); }
+  }
+  .app-nav { --nav-on: var(--accent); --nav-on-ink: var(--accent-ink); --nav-max: 920px; }
+  .wrap { padding-top: calc(var(--app-nav-h) + 18px); }
+  .lock-screen { padding-top: calc(var(--app-nav-h) + 24px); }
+</style>
 </head>
 <body>
+<nav class="app-nav" data-app-nav aria-label="앱 이동">
+  <div class="app-nav-in">
+    <a class="nv" href="./index.html"><span class="nv-i" aria-hidden="true">🏠</span><span class="nv-t">메인</span></a>
+    <a class="nv active" href="./ledger.html" aria-current="page"><span class="nv-i" aria-hidden="true">📒</span><span class="nv-t">가계부</span></a>
+    <a class="nv" href="./driver-log.html"><span class="nv-i" aria-hidden="true">🚗</span><span class="nv-t">운행일지</span></a>
+    <a class="nv" href="./facility-plan.html"><span class="nv-i" aria-hidden="true">📋</span><span class="nv-t">연간계획</span></a>
+  </div>
+</nav>
+
 <div class="wrap" id="appWrap">
   <header>
     <div class="title-block">
