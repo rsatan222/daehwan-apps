@@ -505,6 +505,10 @@
     font-weight: 800;
   }
   .app-nav a:active { opacity: 0.65; }
+  @media (min-width: 600px) {
+    .app-nav-in { display: flex; justify-content: center; gap: 8px; }
+    .app-nav a { flex: 0 0 auto; padding: 0 22px; }
+  }
   @media (hover: hover) {
     .app-nav a:not(.active):hover { background: var(--surface-2); color: var(--ink); }
   }
