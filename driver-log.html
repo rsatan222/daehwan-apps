@@ -3,30 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#1B1F24">
+<meta name="theme-color" content="#F7F6F2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="운행일지">
 <meta name="description" content="대리운전 운행 기록을 날짜별로 적고 하루·한 달 수입과 지출을 한눈에 보는 운행일지">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231B1F24'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle'%3E%F0%9F%9A%95%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23D97706'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle'%3E%F0%9F%9A%95%3C/text%3E%3C/svg%3E">
 <title>대리운전 운행일지</title>
 <style>
   :root {
-    --bg: #1B1F24;
-    --surface: #252A31;
-    --surface-2: #2F3640;
-    --bar: #16191D;
-    --ink: #F1F5F9;
-    --muted: #94A3B8;
-    --line: #343C47;
-    --accent: #F59E0B;
-    --route: #D99B26;
-    --income: #5CC8E6;
-    --net: #58D66D;
-    --expense: #F06262;
-    --btn: #2C333D;
-    --btn-line: #47515E;
+    color-scheme: light;
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface-2: #F1F3F6;
+    --bar: #FFFFFF;
+    --ink: #1E293B;
+    --muted: #5D6C82;
+    --line: #E5E7EB;
+    --accent: #D97706;
+    --accent-deep: #B45309;
+    --accent-soft: #FEF3C7;
+    --accent-ink: #FFFFFF;
+    --route: #B45309;
+    --income: #1D4ED8;
+    --net: #15803D;
+    --expense: #DC2626;
+    --btn: #FFFFFF;
+    --btn-line: #CBD5E1;
     --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
     --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
@@ -95,7 +99,7 @@
   }
   .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: 0 0 auto; }
   .sync-bar.ok .sync-dot { background: var(--income); }
-  .sync-bar.busy .sync-dot { background: #C99A2E; }
+  .sync-bar.busy .sync-dot { background: var(--accent); }
   .sync-bar.err .sync-dot { background: var(--expense); }
   .sync-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sync-refresh {
@@ -144,7 +148,7 @@
     text-align: center;
     font-size: 14px;
     font-weight: 600;
-    color: #CBD5E1;
+    color: #334155;
   }
 
   .main {
@@ -163,7 +167,7 @@
     align-items: center;
   }
   .day-row:active { background: var(--surface-2); }
-  .day-row.off { background: #1F242A; color: var(--muted); }
+  .day-row.off { background: #F3F4F6; color: var(--muted); }
   .day-row.empty-day { background: var(--bg); }
   .day-col { display: flex; flex-direction: column; gap: 4px; }
   .day-date { font-size: 14px; font-weight: 700; }
@@ -197,7 +201,7 @@
   }
   .order-left { display: flex; align-items: center; gap: 14px; }
   .order-time { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--ink); }
-  .order-app { font-size: 14px; font-weight: 600; color: #E2E8F0; }
+  .order-app { font-size: 14px; font-weight: 600; color: #334155; }
   .order-in { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--income); }
   .order-route { font-size: 13px; color: var(--route); font-weight: 600; }
   .order-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
@@ -205,7 +209,7 @@
     padding: 14px;
     border-bottom: 1px solid var(--line);
     background: var(--bg);
-    color: #E2E8F0;
+    color: var(--accent-deep);
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
@@ -217,6 +221,7 @@
     z-index: 20;
     background: var(--bar);
     border-top: 1px solid var(--line);
+    box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
     padding-bottom: env(safe-area-inset-bottom);
   }
   .sum-box {
@@ -243,7 +248,8 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .dock-btn.primary { border-color: var(--accent); color: #FDE68A; }
+  .dock-btn.primary { border-color: var(--accent-deep); background: var(--accent-deep); color: #FFFFFF; }
+  .dock-btn.primary:active { background: #92400E; }
 
   .panel { padding: 14px; }
   .search-input {
@@ -278,7 +284,7 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.72);
+    background: rgba(15, 23, 42, 0.45);
     display: none;
     align-items: flex-end;
     justify-content: center;
@@ -313,7 +319,7 @@
   }
   .form-row label {
     font-size: 13px;
-    color: #CBD5E1;
+    color: #475569;
     text-align: right;
     font-weight: 600;
   }
@@ -363,7 +369,7 @@
     border-radius: 6px;
     border: 1px solid var(--btn-line);
     background: var(--bg);
-    color: #CBD5E1;
+    color: #334155;
     font-family: var(--sans);
     font-size: 13px;
     font-weight: 700;
@@ -372,13 +378,13 @@
   }
   .prog-chip.sel {
     border-color: var(--accent);
-    background: rgba(245, 158, 11, 0.16);
-    color: #FDE68A;
+    background: var(--accent-soft);
+    color: #92400E;
   }
   .prog-other { margin-top: 6px; }
   .fee-rate-hint { margin-top: 5px; font-size: 11px; color: var(--muted); font-weight: 600; }
   .settle-box {
-    background: var(--bar);
+    background: var(--bg);
     border: 1px solid var(--line);
     border-radius: 6px;
     padding: 9px 12px;
@@ -400,7 +406,7 @@
     font-size: 14px;
     cursor: pointer;
   }
-  .modal-actions .save { border-color: var(--accent); color: #FDE68A; }
+  .modal-actions .save { border-color: var(--accent-deep); background: var(--accent-deep); color: #FFFFFF; }
   .modal-actions .danger { color: var(--expense); border-color: var(--expense); flex: 0.55; }
 
   /* Lock screen */
@@ -446,14 +452,15 @@
     height: 42px;
     border-radius: 8px;
     border: none;
-    background: var(--accent);
-    color: #1B1F24;
+    background: var(--accent-deep);
+    color: #FFFFFF;
     font-family: var(--sans);
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
   }
   .lock-card button:disabled { opacity: 0.6; }
+  .lock-card input::placeholder, .form-row input::placeholder { color: #94A3B8; opacity: 1; }
   .lock-msg { min-height: 18px; margin-top: 10px; font-size: 12.5px; color: var(--expense); font-weight: 600; }
 </style>
 <style id="app-nav-style">
@@ -512,7 +519,7 @@
   @media (hover: hover) {
     .app-nav a:not(.active):hover { background: var(--surface-2); color: var(--ink); }
   }
-  .app-nav { --nav-on: var(--accent); --nav-on-ink: #1B1F24; --nav-max: 560px; }
+  .app-nav { --nav-on: var(--accent-deep); --nav-on-ink: #FFFFFF; --nav-max: 560px; }
   .app { padding-top: var(--app-nav-h); }
   .topbar { top: var(--app-nav-h); }
   .lock-screen { padding-top: calc(var(--app-nav-h) + 24px); }
