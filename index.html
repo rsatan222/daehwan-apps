@@ -134,7 +134,7 @@
 </style>
 <style id="app-nav-style">
   /* ── 앱 이동 네비게이션 (상단 고정) ── */
-  :root { --app-nav-h: calc(48px + env(safe-area-inset-top)); }
+  :root { --app-nav-h: calc(46px + env(safe-area-inset-top)); }
   .app-nav {
     position: fixed;
     top: 0; left: 0; right: 0;
@@ -147,7 +147,7 @@
   .app-nav-in {
     max-width: var(--nav-max, 920px);
     margin: 0 auto;
-    height: 48px;
+    height: 46px;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: center;
@@ -156,25 +156,25 @@
   }
   .app-nav a {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 1px;
-    height: 38px;
+    gap: 3px;
+    height: 36px;
     min-width: 0;
     overflow: hidden;
     border-radius: 10px;
     text-decoration: none;
     color: var(--muted);
     font-family: var(--sans);
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.01em;
+    line-height: 1;
+    letter-spacing: -0.03em;
     white-space: nowrap;
     -webkit-tap-highlight-color: transparent;
   }
-  .app-nav a .nv-i { font-size: 15px; line-height: 1; }
+  .app-nav a .nv-i { font-size: 14px; line-height: 1; }
   .app-nav a.active {
     background: var(--nav-on);
     color: var(--nav-on-ink);
