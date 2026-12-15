@@ -716,7 +716,8 @@
   const pad = (n) => String(n).padStart(2, '0');
   const won = (n) => '₩' + Math.round(n).toLocaleString('ko-KR');
   const formatTimeKo = (hhmm) => {
-    const [h, m] = (hhmm || '00:00').split(':');
+    if (!hhmm) return '시간 미상';
+    const [h, m] = hhmm.split(':');
     return `${h}시 ${m}분`;
   };
   const dateKey = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
