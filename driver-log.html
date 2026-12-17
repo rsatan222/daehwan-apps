@@ -622,14 +622,20 @@
   }
   function ensureSyncBar() {
     if (document.getElementById('syncBar')) return;
-    // 달 선택 바 아래(월 화면) 또는 헤더 바로 아래(다른 화면)에 붙인다
-    const tb = document.querySelector('.month-head') || document.querySelector('.subbar') || document.querySelector('.topbar');
-    if (!tb) return;
     const bar = document.createElement('div');
     bar.id = 'syncBar';
     bar.innerHTML = '<span class="sync-dot"></span><span class="sync-text" id="syncText">' + lastBadge[1] + '</span><button type="button" class="sync-refresh" id="syncRefresh">새로고침</button>';
     bar.className = 'sync-bar' + (lastBadge[0] ? ' ' + lastBadge[0] : '');
-    tb.insertAdjacentElement('afterend', bar);
+    const head = document.querySelector('.month-head');
+    const mainEl = document.querySelector('.main');
+    if (head && mainEl) {
+      // 달 선택 바 아래에서 날짜 목록과 함께 스크롤된다
+      mainEl.insertAdjacentElement('afterbegin', bar);
+    } else {
+      const anchor = document.querySelector('.subbar') || document.querySelector('.topbar');
+      if (!anchor) return;
+      anchor.insertAdjacentElement('afterend', bar);
+    }
     document.getElementById('syncRefresh').onclick = () => { pullFromSheet(); };
   }
   const readSet = (k) => {
