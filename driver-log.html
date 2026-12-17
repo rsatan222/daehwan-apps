@@ -86,6 +86,18 @@
     flex: 1;
   }
 
+  /* 월 화면 상단 고정 묶음: 운행 일지 헤더 + 달 선택 바까지 위에 붙어 있게 */
+  .month-head {
+    position: sticky;
+    top: var(--app-nav-h, 0px);
+    z-index: 20;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
+  }
+  .month-head .topbar { position: static; }
+  .month-head .subbar { border-bottom: none; }
+
   /* 시트 동기화 상태 */
   .sync-bar {
     background: var(--surface);
@@ -609,8 +621,10 @@
     if (t) t.textContent = text;
   }
   function ensureSyncBar() {
-    const tb = document.querySelector('.topbar');
-    if (!tb || document.getElementById('syncBar')) return;
+    if (document.getElementById('syncBar')) return;
+    // 달 선택 바 아래(월 화면) 또는 헤더 바로 아래(다른 화면)에 붙인다
+    const tb = document.querySelector('.month-head') || document.querySelector('.subbar') || document.querySelector('.topbar');
+    if (!tb) return;
     const bar = document.createElement('div');
     bar.id = 'syncBar';
     bar.innerHTML = '<span class="sync-dot"></span><span class="sync-text" id="syncText">' + lastBadge[1] + '</span><button type="button" class="sync-refresh" id="syncRefresh">새로고침</button>';
@@ -1113,16 +1127,18 @@
       }
 
       app.innerHTML = `
-        <header class="topbar">
-          <button class="icon-btn" id="btnToday" title="오늘">📅</button>
-          <div class="topbar-title">운행 일지</div>
-          <button class="icon-btn" id="btnLock" title="잠금">🔒</button>
-          <button class="icon-btn" id="btnTopSearch" title="검색">🔍</button>
-        </header>
-        <div class="subbar">
-          <button class="month-btn" id="btnPrevM">◀</button>
-          <div class="month-label">${state.year}년 ${state.month}월</div>
-          <button class="month-btn" id="btnNextM">▶</button>
+        <div class="month-head">
+          <header class="topbar">
+            <button class="icon-btn" id="btnToday" title="오늘">📅</button>
+            <div class="topbar-title">운행 일지</div>
+            <button class="icon-btn" id="btnLock" title="잠금">🔒</button>
+            <button class="icon-btn" id="btnTopSearch" title="검색">🔍</button>
+          </header>
+          <div class="subbar">
+            <button class="month-btn" id="btnPrevM">◀</button>
+            <div class="month-label">${state.year}년 ${state.month}월</div>
+            <button class="month-btn" id="btnNextM">▶</button>
+          </div>
         </div>
         <div class="main">${listHtml}</div>
         <div class="bottom-dock">
