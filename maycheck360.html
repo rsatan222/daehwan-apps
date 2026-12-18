@@ -1,0 +1,18 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>360px 확인</title>
+<style>html,body{margin:0;background:#888}iframe{display:block;border:0;background:#fff}</style></head>
+<body>
+<iframe id="fd" width="360" height="2600" src="driver-log.html?cb=1"></iframe>
+<script>
+var f = document.getElementById('fd');
+var iv = setInterval(function () {
+  try {
+    var d = f.contentDocument;
+    var lbl = d.querySelector('.month-label');
+    if (!lbl) return;                      // 아직 잠금 화면
+    if (lbl.textContent.trim() === '2025년 5월') { clearInterval(iv); return; }
+    var b = d.getElementById('btnPrevM');
+    if (b) b.click();
+  } catch (e) {}
+}, 250);
+</script>
+</body></html>
